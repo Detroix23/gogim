@@ -9,19 +9,20 @@ import (
 	"fmt"
 	"os"
 
-	repositories "github.com/detroix23/gogim/logic"
+	"github.com/detroix23/gogim/logic"
 )
 
 func main() {
 	fmt.Println("# Gogim. \n")
 
-	data := repositories.Get()
-	fmt.Println("Repositories:", os.Getenv(repositories.REPOSITORIES), data)
-	repositories.AddLocal("a.git", &data)
-	repositories.AddLocal("b.git", &data)
-	repositories.AddRemote("z.git", &data)
-	repositories.AddRemote("y.git", &data)
+	data := logic.Get()
+	fmt.Println("Repositories:", os.Getenv(logic.REPOSITORIES), data)
+	logic.AddLocal("a.git", &data)
+	logic.AddLocal("b.git", &data)
 	fmt.Println("R:", data)
-	fmt.Println("F:", string(repositories.Format(&data)))
-	repositories.Save(&data)
+	fmt.Println("F:", string(logic.Format(&data)))
+	logic.Save(&data)
+
+	out, err := logic.GetVersion()
+	fmt.Printf("Git version: %v  error=%v", out, err)
 }

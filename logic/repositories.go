@@ -11,8 +11,7 @@ const REPOSITORIES string = "GOGIM_DATA"
 const SEPARATOR string = ":"
 
 type Data struct {
-	Locals  []string
-	Remotes []string
+	Locals []string
 }
 
 func CheckError(err error) {
@@ -46,11 +45,6 @@ func Get() (data Data) {
 // Add `repository` to `data`.
 func AddLocal(repository string, data *Data) {
 	data.Locals = append(data.Locals, repository)
-}
-
-// Add `remote` to `data`.
-func AddRemote(remote string, data *Data) {
-	data.Remotes = append(data.Remotes, remote)
 }
 
 // Formats `data` to bytes.
