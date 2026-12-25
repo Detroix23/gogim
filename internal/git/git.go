@@ -1,4 +1,4 @@
-package logic
+package git
 
 import (
 	"errors"
@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/detroix23/gogim/internal/paths"
 )
 
 const GIT_EXECUTABLE string = "git"
@@ -45,7 +47,7 @@ func Call(args []string) (Output, error) {
 // Calls Git through [Call] but in a specified directory thanks to the
 // [GIT_FOCUS_DIRECTORY] parameter (*e.g*: `git -C <path> <args>`)
 func CallIn(path string, args ...string) (Output, error) {
-	return Call(concatenate([]string{GIT_FOCUS_DIRECTORY, path}, args))
+	return Call(append([]string{GIT_FOCUS_DIRECTORY, path}, args...))
 }
 
 // Extract Git [Version] and returns an `error` if any error is caught.
@@ -74,9 +76,17 @@ func GetVersion() (Version, error) {
 // Check if `path` is a Git repository.
 // Uses [GIT_IS_REPOSITORY] arguments and reads exit code.
 func IsRepository(path string) bool {
-	if !PathExists(path) {
+	if !paths.PathExists(path) {
 		return false
 	}
 	out, err := CallIn(path, GIT_IS_REPOSITORY)
 	return out.exit == 0 && err == nil
+}
+
+func Pull(path string) (Output, error) {
+	return CallIn(path, GIT_PULL)
+}
+
+func Fetch(path string) (Output, error) {
+	return CallIn(path, GIT_FETCH)
 }

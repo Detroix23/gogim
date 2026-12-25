@@ -1,10 +1,12 @@
-package logic
+package paths
 
 import (
 	"encoding/json"
 	"fmt"
 	"os"
 	"slices"
+
+	"github.com/detroix23/gogim/internal/logic"
 )
 
 // System's environment variable that holds the path to repository JSON.
@@ -36,7 +38,7 @@ func Path() (path string) {
 		panic(fmt.Errorf("(X) logic.repository.Get() $%s is empty.", REPOSITORIES))
 	}
 	if !PathExists(path) {
-		CheckError(CreateEmptyFile(path))
+		logic.CheckError(CreateEmptyFile(path))
 	}
 	return
 }
@@ -51,7 +53,7 @@ func Get() (data Data) {
 		panic(err)
 	}
 	if len(file) > 0 {
-		CheckError(json.Unmarshal(file, &data))
+		logic.CheckError(json.Unmarshal(file, &data))
 	} else {
 		data = Data{}
 	}
@@ -61,14 +63,14 @@ func Get() (data Data) {
 // Add `repository` to `data` if not already saved.
 func AddLocal(repository string, data *Data) {
 	if !slices.Contains(data.Locals, repository) {
-		push(&data.Locals, repository)
+		data.Locals = append(data.Locals, repository)
 	}
 }
 
 // Formats `data` to bytes.
 func Format(data *Data) (b []byte) {
 	b, err := json.Marshal(*data)
-	CheckError(err)
+	logic.CheckError(err)
 	return
 }
 

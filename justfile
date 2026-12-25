@@ -2,8 +2,8 @@ export GOGIM_DATA := "./tests/gogim.json"
 
 # Build `gogim` to an executable.
 build:
-    go build -o bin/gogim    
+    go build -o ./bin ./...
 
 # Runs `{{target}}.go` with a set `GOGIM_DATA` variable.
-run target="main":
-    go run {{target}}.go
+run target="gogim":
+    go run cmd/{{target}}/main.go

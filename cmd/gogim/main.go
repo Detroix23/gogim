@@ -9,20 +9,21 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/detroix23/gogim/logic"
+	"github.com/detroix23/gogim/internal/git"
+	"github.com/detroix23/gogim/internal/paths"
 )
 
 func main() {
 	println("# Gogim. \n")
 
 	println("\n## Test : repositories.")
-	data := logic.Get()
-	fmt.Println("Repositories:", os.Getenv(logic.REPOSITORIES), data)
-	logic.AddLocal("a.git", &data)
-	logic.AddLocal("b.git", &data)
+	data := paths.Get()
+	fmt.Println("Repositories:", os.Getenv(paths.REPOSITORIES), data)
+	paths.AddLocal("a.git", &data)
+	paths.AddLocal("b.git", &data)
 	fmt.Println("R:", data)
-	fmt.Println("F:", string(logic.Format(&data)))
-	logic.Save(&data)
+	fmt.Println("F:", string(paths.Format(&data)))
+	paths.Save(&data)
 
 	println("\n## Test : paths.")
 	paths1 := []string{
@@ -30,15 +31,15 @@ func main() {
 		"../main.go", "asdsad", "logic/asdadsa",
 	}
 	for _, path := range paths1 {
-		fmt.Printf("- %s : %v\n", path, logic.PathExists(path))
+		fmt.Printf("- %s : %v\n", path, paths.PathExists(path))
 	}
 
 	println("\n## Test : git.")
-	out, err := logic.GetVersion()
+	out, err := git.GetVersion()
 	fmt.Printf("Git version: %+v  error=%v\n", out, err)
 	println("Repositorism : ")
-	logic.IterLocals(
+	paths.IterLocals(
 		&data,
-		func(p string) { fmt.Printf("- %s .git=%v \n", p, logic.IsRepository(p)) },
+		func(p string) { fmt.Printf("- %s .git=%v \n", p, git.IsRepository(p)) },
 	)
 }
