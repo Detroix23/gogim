@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"slices"
 )
 
 // System's environment variable that holds the path to repository JSON.
@@ -14,17 +15,14 @@ type Data struct {
 	Locals []string
 }
 
-func CheckError(err error) {
-	if err != nil {
-		println("(X) CheckError() caught : ")
-		panic(err)
-	}
-}
-
+// Get Gogim's database path from environment variables.
 func Path() (path string) {
 	path = os.Getenv(REPOSITORIES)
 	if path == "" {
 		panic(fmt.Errorf("(X) logic.repository.Get() $%s is empty.", REPOSITORIES))
+	}
+	if !PathExists(path) {
+		CheckError(CreateEmptyFile(path))
 	}
 	return
 }
@@ -38,13 +36,19 @@ func Get() (data Data) {
 		fmt.Printf("(X) logic.repository.Get() : error reading file $%s=%s", REPOSITORIES, path)
 		panic(err)
 	}
-	CheckError(json.Unmarshal(file, &data))
+	if len(file) > 0 {
+		CheckError(json.Unmarshal(file, &data))
+	} else {
+		data = Data{}
+	}
 	return
 }
 
-// Add `repository` to `data`.
+// Add `repository` to `data` if not already saved.
 func AddLocal(repository string, data *Data) {
-	data.Locals = append(data.Locals, repository)
+	if !slices.Contains(data.Locals, repository) {
+		push(&data.Locals, repository)
+	}
 }
 
 // Formats `data` to bytes.
@@ -55,5 +59,5 @@ func Format(data *Data) (b []byte) {
 }
 
 func Save(data *Data) error {
-	return os.WriteFile(Path(), Format(data), 0644)
+	return os.WriteFile(Path(), Format(data), PERMISSION_WRITE)
 }

@@ -13,8 +13,9 @@ import (
 )
 
 func main() {
-	fmt.Println("# Gogim. \n")
+	println("# Gogim. \n")
 
+	println("\n## Test : repositories.")
 	data := logic.Get()
 	fmt.Println("Repositories:", os.Getenv(logic.REPOSITORIES), data)
 	logic.AddLocal("a.git", &data)
@@ -23,6 +24,16 @@ func main() {
 	fmt.Println("F:", string(logic.Format(&data)))
 	logic.Save(&data)
 
+	println("\n## Test : git.")
 	out, err := logic.GetVersion()
-	fmt.Printf("Git version: %v  error=%v", out, err)
+	fmt.Printf("Git version: %+v  error=%v\n", out, err)
+
+	println("\n## Test : paths.")
+	paths1 := []string{
+		"./main.go", "main.go", "logic/git.go", "logic", "logic/", "/mnt/c",
+		"../main.go", "asdsad", "logic/asdadsa",
+	}
+	for _, path := range paths1 {
+		fmt.Printf("- %s : %v\n", path, logic.PathExists(path))
+	}
 }
