@@ -8,6 +8,7 @@ package main
 import (
 	"fmt"
 	"log"
+	"os"
 	"strings"
 
 	"github.com/detroix23/gogim/internal/git"
@@ -15,24 +16,29 @@ import (
 	"github.com/detroix23/gogim/internal/paths"
 )
 
+var COMMANDS map[string]string = map[string]string{
+	"help":   "Takes 0 arguments. Display all available commands.",
+	"run":    "Takes 0 arguments. Run the global updater : fetch and pull in all registered repositories.",
+	"list":   "Takes 0 arguments. List all known repositories and reports any errors.",
+	"add":    "Takes 1 argument. Add a given `path` to the repository database.",
+	"remove": "Takes 1 argument. Remove a given `path` of the repository database.",
+}
+
+const EXIT_SUCCESS int = 0
+const EXIT_FAILURE int = 1
 const ICON_ERROR string = "X"
 const ICON_OK string = "🗸"
-
-func main() {
-	println("# Gogim. \n")
-	data := paths.Get()
-
-	listRepositories(&data)
-	addRepository("/home/wslfedora/go/src/github.com/detroix23/gogim", &data)
-	addRepository("/home/wslfedora/go/src/github.com/detroix23/goexpr", &data)
-	listRepositories(&data)
-
-	writeRepositories(&data)
-}
 
 // Formats the icon frame.
 func icon(s string) string {
 	return "(" + s + ")"
+}
+
+func help() {
+	fmt.Println("Help.")
+	for command, description := range COMMANDS {
+		fmt.Printf("- `%s` : %s \n", command, description)
+	}
 }
 
 func formatPath(path string) string {
@@ -73,4 +79,43 @@ func addRepository(path string, data *paths.Data) {
 
 func removeRepository(path string, data *paths.Data) {
 	paths.RemoveLocal(path, data)
+}
+
+// Returns `true` if a CLI argument is provided at the given `position`,
+// Exits with [EXIT_FAILURE] else.
+func checkArgument(command string, position uint) bool {
+	if len(os.Args) <= int(position) {
+		fmt.Printf("(X) checkArgument() Command `%s` required an argument on position %d.", command, position)
+		os.Exit(EXIT_FAILURE)
+	}
+	return true
+}
+
+func main() {
+	println("# Gogim. \n")
+	data := paths.Get()
+
+	if len(os.Args) <= 1 {
+		help()
+		os.Exit(EXIT_FAILURE)
+	}
+
+	switch os.Args[1] {
+	case "help", "-h", "--help":
+		help()
+	case "list":
+		listRepositories(&data)
+	case "add":
+		checkArgument("add", 2)
+		addRepository(os.Args[2], &data)
+		writeRepositories(&data)
+	case "remove":
+		checkArgument("remove", 2)
+		removeRepository(os.Args[2], &data)
+		writeRepositories(&data)
+	case "run":
+		fmt.Print("WIP. \n")
+	}
+
+	os.Exit(EXIT_SUCCESS)
 }
