@@ -18,17 +18,11 @@ type Data struct {
 }
 
 func MapLocals[T any](data *Data, f func(p string) T) []T {
-	l := make([]T, len(data.Locals))
-	for i, p := range data.Locals {
-		l[i] = f(p)
-	}
-	return l
+	return logic.Map(data.Locals, f)
 }
 
 func IterLocals(data *Data, f func(p string)) {
-	for _, p := range data.Locals {
-		f(p)
-	}
+	logic.Iter(data.Locals, f)
 }
 
 // Get Gogim's database path from environment variables.

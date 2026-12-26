@@ -7,3 +7,7 @@ build:
 # Runs `{{target}}.go` with a set `GOGIM_DATA` variable.
 run target="gogim":
     go run cmd/{{target}}/main.go
+
+# Test all package.
+test:
+    go test ./...
