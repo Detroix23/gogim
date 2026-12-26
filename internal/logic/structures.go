@@ -10,7 +10,7 @@ func Ternary[T any](condition bool, success func() T, fail func() T) T {
 }
 
 // Expressive functional switch statement, matching `d` with cases `m`, defaults to `d`.
-func MatchF[I comparable, T any](i I, m map[I]T, d T) T {
+func Match[I comparable, T any](i I, m map[I]T, d T) T {
 	if t, ok := m[i]; ok {
 		return t
 	} else {
@@ -37,19 +37,19 @@ func Pow(x int, n int) int {
 type Slice[T any] []T
 
 // Update `slice` by adding an `element` to its end.
-func push[T any](slice *[]T, element T) []T {
+func Push[T any](slice *[]T, element T) []T {
 	*slice = append(*slice, element)
 	return *slice
 }
 
 // Update `slice` by adding an `element` to its end.
-func (slice *Slice[T]) push(element T) []T {
+func (slice *Slice[T]) Push(element T) []T {
 	*slice = append(*slice, element)
 	return *slice
 }
 
 // Concatenates naively in order slices `a` and `b`.
-func concatenate[T any](a []T, b []T) []T {
+func Concatenate[T any](a []T, b []T) []T {
 	return append(a, b...)
 }
 

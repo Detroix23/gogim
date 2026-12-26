@@ -3,7 +3,9 @@ package paths
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"os"
+	"path"
 	"slices"
 
 	"github.com/detroix23/gogim/internal/logic"
@@ -11,10 +13,20 @@ import (
 
 // System's environment variable that holds the path to repository JSON.
 const REPOSITORIES string = "GOGIM_DATA"
-const SEPARATOR string = ":"
+
+// Default path in user's home directory.
+const DEFAULT_PATH string = ".local/share/gogim/gogim.json"
 
 type Data struct {
 	Locals []string
+}
+
+func GenerateDefaultPath() string {
+	directory, err := os.UserHomeDir()
+	if err != nil {
+		log.Fatal(err)
+	}
+	return path.Join(directory, DEFAULT_PATH)
 }
 
 func MapLocals[T any](data *Data, f func(p string) T) []T {
@@ -29,7 +41,8 @@ func IterLocals(data *Data, f func(p string)) {
 func Path() (path string) {
 	path = os.Getenv(REPOSITORIES)
 	if path == "" {
-		panic(fmt.Errorf("(X) logic.repository.Get() $%s is empty.", REPOSITORIES))
+		path = GenerateDefaultPath()
+		fmt.Printf("(!) logic.repository.Get() $%s is empty, falling to default `%v`.\n", REPOSITORIES, path)
 	}
 	if !PathExists(path) {
 		logic.CheckError(CreateEmptyFile(path))
@@ -38,13 +51,15 @@ func Path() (path string) {
 }
 
 // Gets the environment variables at [REPOSITORIES] and
-// split its content on [SEPARATOR].
+// parse its JSON content to [Data].
 func Get() (data Data) {
 	path := Path()
 	file, err := os.ReadFile(path)
 	if err != nil {
-		fmt.Printf("(X) logic.repository.Get() : error reading file $%s=%s", REPOSITORIES, path)
-		panic(err)
+		log.Fatalf(
+			"(X) logic.repository.Get() : error reading file $%s=%s. Details : %v",
+			REPOSITORIES, path, err,
+		)
 	}
 	if len(file) > 0 {
 		logic.CheckError(json.Unmarshal(file, &data))
@@ -59,6 +74,17 @@ func AddLocal(repository string, data *Data) {
 	if !slices.Contains(data.Locals, repository) {
 		data.Locals = append(data.Locals, repository)
 	}
+}
+
+// Updated `data.Locals` by remove all occurrences of `repository`.
+func RemoveLocal(repository string, data *Data) {
+	new := make([]string, len(data.Locals))
+	for _, r := range data.Locals {
+		if r != repository {
+			logic.Push(&new, r)
+		}
+	}
+	data.Locals = new
 }
 
 // Formats `data` to bytes.

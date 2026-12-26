@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	A bitflag = 1 << iota
+	A Bitflag = 1 << iota
 	B
 	C
 	D
@@ -20,11 +20,11 @@ const (
 	H
 )
 
-var FLAGS []bitflag = []bitflag{A, B, C, D, E, F, G, H}
-var FLAGS_MAX bitflag = GetMaxBitflag(FLAGS)
+var FLAGS []Bitflag = []Bitflag{A, B, C, D, E, F, G, H}
+var FLAGS_MAX Bitflag = GetMaxBitflag(FLAGS)
 
-func (a bitflag) FormatABC() string {
-	return MatchF(a, map[bitflag]string{
+func (a Bitflag) formatABC() string {
+	return Match(a, map[Bitflag]string{
 		NONE: "None (" + strconv.Itoa(int(NONE)) + ")",
 		A:    "A",
 		B:    "B",
@@ -37,17 +37,17 @@ func (a bitflag) FormatABC() string {
 	}, "? ("+strconv.Itoa(int(a))+")")
 }
 
-// Format **un-combined** bitflag.
-func FormatABC(a bitflag) string {
-	return a.FormatABC()
+// Format **un-combined** Bitflag.
+func formatABC(a Bitflag) string {
+	return a.formatABC()
 }
 
-// Format to string any combination of bitflag.
-func BitflagToString(a bitflag) string {
+// Format to string any combination of Bitflag.
+func bitflagToString(a Bitflag) string {
 	if a > FLAGS_MAX {
 		return "? (" + strconv.Itoa(int(a)) + ")"
 	} else {
-		return a.ToString(FLAGS_MAX, FormatABC)
+		return a.ToString(FLAGS_MAX, formatABC)
 	}
 }
 
@@ -59,28 +59,28 @@ func TestBitflagsDefinition(t *testing.T) {
 	}
 
 	for i := 0; i <= 10; i++ {
-		t.Logf("- %v : %v", Pow(2, i), bitflag(Pow(2, i)).FormatABC())
+		t.Logf("- %v : %v", Pow(2, i), Bitflag(Pow(2, i)).formatABC())
 	}
 }
 
-func ShouldHave(t *testing.T, a bitflag, bs []bitflag) {
-	e := Map(bs, BitflagToString)
-	Iter(FLAGS, func(b bitflag) {
+func shouldHave(t *testing.T, a Bitflag, bs []Bitflag) {
+	e := Map(bs, bitflagToString)
+	Iter(FLAGS, func(b Bitflag) {
 		if slices.Contains(bs, b) {
 			if !a.Has(b) {
 				t.Errorf(
 					"%v should have %v. However, has not %v",
-					BitflagToString(a),
+					bitflagToString(a),
 					e,
-					BitflagToString(b),
+					bitflagToString(b),
 				)
 			}
 		} else if a.Has(b) {
 			t.Errorf(
 				"%v should have no members except %v. However, has %v",
-				BitflagToString(a),
+				bitflagToString(a),
 				e,
-				BitflagToString(b),
+				bitflagToString(b),
 			)
 		}
 	})
@@ -88,37 +88,37 @@ func ShouldHave(t *testing.T, a bitflag, bs []bitflag) {
 
 func TestBitflagsMembership1(t *testing.T) {
 	b1 := NONE
-	ShouldHave(t, b1, []bitflag{})
+	shouldHave(t, b1, []Bitflag{})
 
 	b2 := NONE.Set(A)
-	ShouldHave(t, b2, []bitflag{A})
+	shouldHave(t, b2, []Bitflag{A})
 
 	b2 = A
-	ShouldHave(t, b2, []bitflag{A})
+	shouldHave(t, b2, []Bitflag{A})
 
 	b3 := A | B
-	ShouldHave(t, b3, []bitflag{A, B, A | B})
+	shouldHave(t, b3, []Bitflag{A, B, A | B})
 
 	b3 = (A | C | B).Remove(C)
-	ShouldHave(t, b3, []bitflag{A, B, A | B})
+	shouldHave(t, b3, []Bitflag{A, B, A | B})
 
 	b3 = A.Set(B)
-	ShouldHave(t, b3, []bitflag{A, B, A | B})
+	shouldHave(t, b3, []Bitflag{A, B, A | B})
 
 	b3 = A.Set(B).Set(B)
-	ShouldHave(t, b3, []bitflag{A, B, A | B})
+	shouldHave(t, b3, []Bitflag{A, B, A | B})
 }
 
 func TestBitflagsFormat(t *testing.T) {
-	assert.Equal(t, "", BitflagToString(NONE))
-	assert.Equal(t, "A", BitflagToString(A))
-	assert.Equal(t, "B", BitflagToString(B))
-	assert.Equal(t, "C", BitflagToString(C))
-	assert.Equal(t, "B|A", BitflagToString(A|B))
-	assert.Equal(t, "B|A", BitflagToString(A.Set(B)))
-	assert.Equal(t, "C|B|A", BitflagToString(A|B|C))
-	assert.Equal(t, "C|B|A", BitflagToString(A|C|C|B|C))
-	assert.Equal(t, "D|C|A", BitflagToString(A|C|D))
-	assert.Equal(t, "H|G|F|E|D|C|B|A", BitflagToString(A|B|C|D|E|F|G|H))
-	assert.Equal(t, "? (1231231313)", BitflagToString(1231231313))
+	assert.Equal(t, "", bitflagToString(NONE))
+	assert.Equal(t, "A", bitflagToString(A))
+	assert.Equal(t, "B", bitflagToString(B))
+	assert.Equal(t, "C", bitflagToString(C))
+	assert.Equal(t, "B|A", bitflagToString(A|B))
+	assert.Equal(t, "B|A", bitflagToString(A.Set(B)))
+	assert.Equal(t, "C|B|A", bitflagToString(A|B|C))
+	assert.Equal(t, "C|B|A", bitflagToString(A|C|C|B|C))
+	assert.Equal(t, "D|C|A", bitflagToString(A|C|D))
+	assert.Equal(t, "H|G|F|E|D|C|B|A", bitflagToString(A|B|C|D|E|F|G|H))
+	assert.Equal(t, "? (1231231313)", bitflagToString(1231231313))
 }
