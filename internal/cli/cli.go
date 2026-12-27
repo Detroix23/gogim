@@ -2,17 +2,28 @@ package cli
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/detroix23/gogim/internal/git"
 	"github.com/detroix23/gogim/internal/paths"
 )
 
-var COMMANDS map[string]string = map[string]string{
-	"help":   "Takes 0 arguments. Display all available commands.",
-	"run":    "Takes 0 arguments. Run the global updater : fetch and pull in all registered repositories.",
-	"list":   "Takes 0 arguments. List all known repositories and reports any errors.",
-	"add":    "Takes 1 argument. Add a given `path` to the repository database.",
-	"remove": "Takes 1 argument. Remove a given `path` of the repository database.",
+type Command struct {
+	Name          string
+	ArgumentCount uint
+	Description   string
+}
+
+func command(name string, argument_count uint, description string) Command {
+	return Command{Name: name, ArgumentCount: argument_count, Description: description}
+}
+
+var COMMANDS map[string]Command = map[string]Command{
+	"help":   command("help", 0, "Display all available commands."),
+	"run":    command("run", 0, "Run the global updater : fetch and pull in all registered repositories."),
+	"list":   command("list", 0, "List all known repositories and reports any errors."),
+	"add":    command("add", 1, "Add a given `path` to the repository database."),
+	"remove": command("remove", 1, "Remove a given `path` of the repository database."),
 }
 
 const EXIT_SUCCESS int = 0
@@ -33,4 +44,14 @@ func formatPath(path string) string {
 	} else {
 		return fmt.Sprintf("%s `%s`", icon(ICON_OK), path)
 	}
+}
+
+// Returns `true` if a CLI argument is provided at the given `position`,
+// Exits with [EXIT_FAILURE] else.
+func checkArgument(command string, position uint) bool {
+	if len(os.Args) <= int(position) {
+		fmt.Printf("(X) checkArgument() Command `%s` required an argument on position %d.", command, position)
+		os.Exit(EXIT_FAILURE)
+	}
+	return true
 }

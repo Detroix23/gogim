@@ -5,19 +5,14 @@ import (
 	"github.com/detroix23/gogim/internal/paths"
 )
 
-type Action logic.Bitflag
-
-// [logic.Bitflag] type for [Manage] return.
-type Response logic.Bitflag
-
 const (
-	ActionCheck Action = 1 << iota
+	ActionCheck logic.Bitflag = 1 << iota
 	ActionFetch
 	ActionPull
 )
 
 const (
-	ResponseUnknownError Response = 1 << iota
+	ResponseUnknownError logic.Bitflag = 1 << iota
 	ResponsePathNotFound
 	ResponseNotRepository
 	ResponseFetched
@@ -26,8 +21,13 @@ const (
 	ResponseUpdated
 )
 
-func ManagerResponseFormater(flag Response) string {
-	return logic.Match(flag, map[Response]string{
+var Responses []logic.Bitflag = []logic.Bitflag{
+	ResponseUnknownError, ResponsePathNotFound, ResponseNotRepository,
+	ResponseFetched, ResponsePulled, ResponseUpdated,
+}
+
+func ManagerResponseFormater(flag logic.Bitflag) string {
+	return logic.Match(flag, map[logic.Bitflag]string{
 		ResponsePathNotFound:  "ManageResponsePathNotFound",
 		ResponseNotRepository: "ManageResponseNotRepository",
 		ResponseFetched:       "ManageResponseFetched",
@@ -37,8 +37,8 @@ func ManagerResponseFormater(flag Response) string {
 }
 
 // Gogim's main call on each repository record.
-func Manage(path string) Response {
-	status := Response(logic.NONE)
+func Manage(path string) logic.Bitflag {
+	status := logic.Bitflag(logic.NONE)
 	if !paths.PathExists(path) {
 		return status | ResponsePathNotFound
 	} else if !IsRepository(path) {

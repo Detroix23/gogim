@@ -14,11 +14,11 @@ import (
 func Help() {
 	fmt.Println("Help.")
 	for command, description := range COMMANDS {
-		fmt.Printf("- `%s` : %s \n", command, description)
+		fmt.Printf("- `%s` : Takes %d arguments. %s \n", command, description.ArgumentCount, description.Description)
 	}
 }
 
-func ListRepositories(data *paths.Data) {
+func listRepositories(data *paths.Data) {
 	fmt.Printf("Gogim known repositories (stored in `%s`) : \n", data.Path)
 	if len(data.Locals) > 0 {
 		fmt.Print(strings.Join(logic.Map(data.Locals, formatPath), "\n"), "\n")
@@ -28,11 +28,11 @@ func ListRepositories(data *paths.Data) {
 }
 
 // Final writing, [paths.Save] all the updated `data`.
-func WriteRepositories(data *paths.Data) {
+func writeRepositories(data *paths.Data) {
 	paths.Save(data)
 }
 
-func AddRepository(path string, data *paths.Data) {
+func addRepository(path string, data *paths.Data) {
 	if !paths.PathExists(path) {
 		log.Printf("(X) gogim.main.addRepository() path=%s does not exist.", path)
 		return
@@ -44,18 +44,19 @@ func AddRepository(path string, data *paths.Data) {
 	paths.AddLocal(path, data)
 }
 
-func RemoveRepository(path string, data *paths.Data) {
+func removeRepository(path string, data *paths.Data) {
 	paths.RemoveLocal(path, data)
 }
 
-// Returns `true` if a CLI argument is provided at the given `position`,
-// Exits with [EXIT_FAILURE] else.
-func CheckArgument(command string, position uint) bool {
-	if len(os.Args) <= int(position) {
-		fmt.Printf("(X) checkArgument() Command `%s` required an argument on position %d.", command, position)
-		os.Exit(EXIT_FAILURE)
-	}
-	return true
+func runManager(data *paths.Data, options []string) {
+	logic.Iter(data.Locals, func(path string) {
+		fmt.Print(formatPath(path), ":")
+		response := git.Manage(path)
+		fmt.Println(response.ToString(
+			logic.GetMaxBitflag(git.Responses),
+			git.ManagerResponseFormater,
+		))
+	})
 }
 
 func SelectSubCommand(data *paths.Data, subcommand string) {
@@ -63,16 +64,19 @@ func SelectSubCommand(data *paths.Data, subcommand string) {
 	case "help", "-h", "--help":
 		Help()
 	case "list":
-		ListRepositories(data)
+		listRepositories(data)
 	case "add":
-		CheckArgument("add", 2)
-		AddRepository(os.Args[2], data)
-		WriteRepositories(data)
+		checkArgument("add", 2)
+		addRepository(os.Args[2], data)
+		writeRepositories(data)
 	case "remove":
-		CheckArgument("remove", 2)
-		RemoveRepository(os.Args[2], data)
-		WriteRepositories(data)
+		checkArgument("remove", 2)
+		removeRepository(os.Args[2], data)
+		writeRepositories(data)
 	case "run":
-		log.Print("WIP. \n")
+		runManager(data, []string{})
+	default:
+		fmt.Printf("(!) Unknown sub-command `%s`.", subcommand)
+		Help()
 	}
 }
