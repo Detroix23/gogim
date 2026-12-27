@@ -18,7 +18,8 @@ const REPOSITORIES string = "GOGIM_DATA"
 const DEFAULT_PATH string = ".local/share/gogim/gogim.json"
 
 type Data struct {
-	Locals []string
+	Path   string   `json:"-"`
+	Locals []string `json:"locals"`
 }
 
 func GenerateDefaultPath() string {
@@ -63,8 +64,12 @@ func Get() (data Data) {
 	}
 	if len(file) > 0 {
 		logic.CheckError(json.Unmarshal(file, &data))
+		data.Path = path
 	} else {
-		data = Data{}
+		data = Data{
+			Path:   path,
+			Locals: []string{},
+		}
 	}
 	return
 }
@@ -72,13 +77,13 @@ func Get() (data Data) {
 // Add `repository` to `data` if not already saved.
 func AddLocal(repository string, data *Data) {
 	if !slices.Contains(data.Locals, repository) {
-		data.Locals = append(data.Locals, repository)
+		logic.Push(&data.Locals, repository)
 	}
 }
 
 // Updated `data.Locals` by remove all occurrences of `repository`.
 func RemoveLocal(repository string, data *Data) {
-	new := make([]string, len(data.Locals))
+	new := []string{}
 	for _, r := range data.Locals {
 		if r != repository {
 			logic.Push(&new, r)
@@ -95,5 +100,5 @@ func Format(data *Data) (b []byte) {
 }
 
 func Save(data *Data) error {
-	return os.WriteFile(Path(), Format(data), PERMISSION_WRITE)
+	return os.WriteFile(data.Path, Format(data), PERMISSION_WRITE)
 }
