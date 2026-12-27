@@ -2,6 +2,8 @@
 
 ## Use.
 
+![Executing `gogim run` on an example set](resources/Preview_Run1.png)
+
 To add a repository to `gogim`'s database :
 ```sh
 gogim add <path>
@@ -11,7 +13,6 @@ To do a global update (fetch & pull) :
 ```sh
 gogim run
 ```
-
 
 ## Configuration.
 

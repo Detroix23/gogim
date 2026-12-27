@@ -28,8 +28,9 @@ var COMMANDS map[string]Command = map[string]Command{
 
 const EXIT_SUCCESS int = 0
 const EXIT_FAILURE int = 1
-const ICON_ERROR string = "X"
-const ICON_OK string = "🗸"
+
+var ICON_ERROR string = Codei(STYLE_BOLD, COLOR_RED) + "X" + FIN
+var ICON_OK string = Codei(STYLE_BOLD, COLOR_GREEN) + "🗸" + FIN
 
 // Formats the icon frame.
 func icon(s string) string {
@@ -38,11 +39,17 @@ func icon(s string) string {
 
 func formatPath(path string) string {
 	if !paths.PathExists(path) {
-		return fmt.Sprintf("%s `%s` - %s", icon(ICON_ERROR), path, "Path does not exit.")
+		return fmt.Sprintf(
+			"%s `%s%s%s` - %s%s%s", icon(ICON_ERROR), Codei(STYLE_BOLD, COLOR_WHITE), path, FIN,
+			Codei(STYLE_DIM, COLOR_RED), "Path does not exit", FIN,
+		)
 	} else if !git.IsRepository(path) {
-		return fmt.Sprintf("%s `%s` - %s", icon(ICON_ERROR), path, "Path is not a Git repository.")
+		return fmt.Sprintf(
+			"%s `%s%s%s` - %s%s%s", icon(ICON_ERROR), Codei(STYLE_BOLD, COLOR_WHITE), path, FIN,
+			Codei(STYLE_DIM, COLOR_RED), "Path is not a Git repository", FIN,
+		)
 	} else {
-		return fmt.Sprintf("%s `%s`", icon(ICON_OK), path)
+		return fmt.Sprintf("%s `%s%s%s`", icon(ICON_OK), Codei(STYLE_BOLD, COLOR_WHITE), path, FIN)
 	}
 }
 

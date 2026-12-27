@@ -19,7 +19,7 @@ func main() {
 		cli.Help()
 		os.Exit(cli.EXIT_FAILURE)
 	}
-	cli.SelectSubCommand(&data, os.Args[1])
+	cli.SelectSubCommand(&data, os.Args[1], os.Args[2:])
 
 	os.Exit(cli.EXIT_SUCCESS)
 }

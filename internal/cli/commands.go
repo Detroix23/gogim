@@ -2,8 +2,6 @@ package cli
 
 import (
 	"fmt"
-	"log"
-	"os"
 	"strings"
 
 	"github.com/detroix23/gogim/internal/git"
@@ -34,11 +32,11 @@ func writeRepositories(data *paths.Data) {
 
 func addRepository(path string, data *paths.Data) {
 	if !paths.PathExists(path) {
-		log.Printf("(X) gogim.main.addRepository() path=%s does not exist.", path)
+		fmt.Printf("(X) gogim.cli.commands.addRepository() path=%s does not exist.", path)
 		return
 	}
 	if !git.IsRepository(path) {
-		log.Printf("(X) gogim.main.addRepository() path=%s is not a Git repository.", path)
+		fmt.Printf("(X) gogim.cli.commands.addRepository() path=%s is not a Git repository.", path)
 		return
 	}
 	paths.AddLocal(path, data)
@@ -50,16 +48,17 @@ func removeRepository(path string, data *paths.Data) {
 
 func runManager(data *paths.Data, options []string) {
 	logic.Iter(data.Locals, func(path string) {
-		fmt.Print(formatPath(path), ":")
+		fmt.Print(formatPath(path), " : ")
 		response := git.Manage(path)
 		fmt.Println(response.ToString(
 			logic.GetMaxBitflag(git.Responses),
-			git.ManagerResponseFormater,
+			ManagerResponsePrettier,
 		))
 	})
 }
 
-func SelectSubCommand(data *paths.Data, subcommand string) {
+// Execute the given `subcommand`.
+func SelectSubCommand(data *paths.Data, subcommand string, tail []string) {
 	switch subcommand {
 	case "help", "-h", "--help":
 		Help()
@@ -67,11 +66,15 @@ func SelectSubCommand(data *paths.Data, subcommand string) {
 		listRepositories(data)
 	case "add":
 		checkArgument("add", 2)
-		addRepository(os.Args[2], data)
+		for _, argument := range tail {
+			addRepository(argument, data)
+		}
 		writeRepositories(data)
 	case "remove":
 		checkArgument("remove", 2)
-		removeRepository(os.Args[2], data)
+		for _, argument := range tail {
+			removeRepository(argument, data)
+		}
 		writeRepositories(data)
 	case "run":
 		runManager(data, []string{})
